@@ -1,0 +1,85 @@
+<section class="experience-shell">
+  <header class="hero-card">
+    <p class="eyebrow">Exercício 2 · FormArray</p>
+    <h1>Lista de experiências</h1>
+    <p class="hero-copy">
+      Cadastro dinâmico de experiências profissionais com FormArray, validação por item e controle
+      do total de registros.
+    </p>
+  </header>
+
+  <form class="experience-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field-block field-block--full">
+      <label for="empresaPrincipal">
+        <span>Empresa</span>
+        <input id="empresaPrincipal" type="text" formControlName="empresa" placeholder="Empresa principal do currículo" />
+      </label>
+      @if (form.controls.empresa.touched && form.controls.empresa.hasError('required')) {
+        <small class="field-error">A empresa é obrigatória.</small>
+      }
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>Experiências profissionais</h2>
+        <p>Total de experiências: {{ totalExperiencias() }}</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="addExperiencia()">Adicionar experiência</button>
+    </div>
+
+    <div formArrayName="experiencias" class="experience-list">
+      @for (experiencia of experiencias.controls; track trackByIndex($index); let index = $index) {
+        @let experienciaGroup = experienciaAt(index);
+
+        <article class="experience-item" [formGroupName]="index">
+          <div class="item-header">
+            <h3>Experiência {{ index + 1 }}</h3>
+            <button type="button" class="ghost-button" (click)="removeExperiencia(index)">Remover</button>
+          </div>
+
+          <div class="grid-fields">
+            <label>
+              <span>Empresa</span>
+              <input type="text" formControlName="empresa" placeholder="Nome da empresa" />
+              @if (experienciaGroup.controls.empresa.touched && experienciaGroup.controls.empresa.hasError('required')) {
+                <small class="field-error">A empresa da experiência é obrigatória.</small>
+              }
+            </label>
+
+            <label>
+              <span>Cargo</span>
+              <input type="text" formControlName="cargo" placeholder="Cargo ocupado" />
+              @if (experienciaGroup.controls.cargo.touched && experienciaGroup.controls.cargo.hasError('required')) {
+                <small class="field-error">O cargo é obrigatório.</small>
+              }
+            </label>
+
+            <label>
+              <span>Ano de início</span>
+              <input type="number" formControlName="anoInicio" min="1990" placeholder="1990" />
+              @if (experienciaGroup.controls.anoInicio.touched && experienciaGroup.controls.anoInicio.hasError('required')) {
+                <small class="field-error">O ano de início é obrigatório.</small>
+              }
+              @if (experienciaGroup.controls.anoInicio.touched && experienciaGroup.controls.anoInicio.hasError('min')) {
+                <small class="field-error">O ano de início deve ser maior ou igual a 1990.</small>
+              }
+            </label>
+
+            <label>
+              <span>Ano de fim</span>
+              <input type="number" formControlName="anoFim" placeholder="Opcional" />
+            </label>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (form.invalid) {
+      <p class="form-note">O formulário fica inválido enquanto qualquer experiência estiver incompleta.</p>
+    }
+
+    <div class="actions-row">
+      <button type="submit">Salvar currículo</button>
+    </div>
+  </form>
+</section>

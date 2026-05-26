@@ -1,0 +1,160 @@
+<section class="page-shell">
+  <header class="hero-card">
+    <p class="eyebrow">Exercício 1 · Reactive Forms</p>
+    <h1>Cadastro de usuário</h1>
+    <p class="hero-copy">
+      Formulário em Angular com validações customizadas, validação cruzada de senha e mensagens
+      específicas para cada regra.
+    </p>
+
+    <ul class="rules-list">
+      <li>Nome completo entre 5 e 100 caracteres.</li>
+      <li>CPF no formato 000.000.000-00.</li>
+      <li>Senha com no mínimo 8 caracteres, uma letra maiúscula e um número.</li>
+    </ul>
+  </header>
+
+  <div class="content-grid">
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field-grid">
+        <label class="field field--full" for="nomeCompleto">
+          <span>Nome completo</span>
+          <input id="nomeCompleto" type="text" formControlName="nomeCompleto" placeholder="Ex.: Maria da Silva" />
+          @if (form.controls.nomeCompleto.touched && form.controls.nomeCompleto.hasError('required')) {
+            <small class="field-error">O nome completo é obrigatório.</small>
+          }
+          @if (form.controls.nomeCompleto.touched && form.controls.nomeCompleto.hasError('minlength')) {
+            <small class="field-error">O nome completo deve ter pelo menos 5 caracteres.</small>
+          }
+          @if (form.controls.nomeCompleto.touched && form.controls.nomeCompleto.hasError('maxlength')) {
+            <small class="field-error">O nome completo deve ter no máximo 100 caracteres.</small>
+          }
+        </label>
+
+        <label class="field" for="cpf">
+          <span>CPF</span>
+          <input id="cpf" type="text" formControlName="cpf" placeholder="000.000.000-00" />
+          @if (form.controls.cpf.touched && form.controls.cpf.hasError('required')) {
+            <small class="field-error">O CPF é obrigatório.</small>
+          }
+          @if (form.controls.cpf.touched && form.controls.cpf.hasError('cpfFormat')) {
+            <small class="field-error">Use o formato 000.000.000-00.</small>
+          }
+        </label>
+
+        <label class="field" for="email">
+          <span>E-mail</span>
+          <input id="email" type="email" formControlName="email" placeholder="voce@exemplo.com" />
+          @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+            <small class="field-error">O e-mail é obrigatório.</small>
+          }
+          @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <small class="field-error">Informe um e-mail válido.</small>
+          }
+        </label>
+
+        <label class="field" for="dataNascimento">
+          <span>Data de nascimento</span>
+          <input id="dataNascimento" type="date" formControlName="dataNascimento" />
+          @if (form.controls.dataNascimento.touched && form.controls.dataNascimento.hasError('required')) {
+            <small class="field-error">A data de nascimento é obrigatória.</small>
+          }
+        </label>
+
+        <label class="field" for="senha">
+          <span>Senha</span>
+          <input id="senha" type="password" formControlName="senha" placeholder="Digite uma senha forte" />
+          @if (form.controls.senha.touched && form.controls.senha.hasError('required')) {
+            <small class="field-error">A senha é obrigatória.</small>
+          }
+          @if (form.controls.senha.touched && form.controls.senha.hasError('minlength')) {
+            <small class="field-error">A senha deve ter pelo menos 8 caracteres.</small>
+          }
+          @if (form.controls.senha.touched && form.controls.senha.errors?.['passwordStrength']; as passwordStrength) {
+            @if (passwordStrength.missingNumber) {
+              <small class="field-error">A senha precisa conter pelo menos um número.</small>
+            }
+            @if (passwordStrength.missingUppercase) {
+              <small class="field-error">A senha precisa conter pelo menos uma letra maiúscula.</small>
+            }
+          }
+        </label>
+
+        <label class="field" for="confirmarSenha">
+          <span>Confirmar senha</span>
+          <input
+            id="confirmarSenha"
+            type="password"
+            formControlName="confirmarSenha"
+            placeholder="Repita a senha"
+          />
+          @if (form.controls.confirmarSenha.touched && form.controls.confirmarSenha.hasError('required')) {
+            <small class="field-error">A confirmação de senha é obrigatória.</small>
+          }
+          @if (
+            form.errors?.['passwordMismatch'] &&
+            (form.controls.confirmarSenha.touched || form.controls.confirmarSenha.dirty || form.touched)
+          ) {
+            <small class="field-error">As senhas informadas não coincidem.</small>
+          }
+        </label>
+
+        <label class="field field--full" for="perfil">
+          <span>Perfil</span>
+          <select id="perfil" formControlName="perfil">
+            <option value="">Selecione um perfil</option>
+            @for (perfil of perfis; track perfil) {
+              <option [value]="perfil">{{ perfil }}</option>
+            }
+          </select>
+          @if (form.controls.perfil.touched && form.controls.perfil.hasError('required')) {
+            <small class="field-error">Selecione um perfil.</small>
+          }
+        </label>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit">Salvar cadastro</button>
+        <p>O formulário é validado em tempo real e novamente no envio.</p>
+      </div>
+    </form>
+
+    <aside class="summary-card">
+      <h2>Validações aplicadas</h2>
+      <ul>
+        <li>Reactive Form criado com <strong>FormBuilder</strong>.</li>
+        <li>Validador customizado para força da senha.</li>
+        <li>Validador cross-field para confirmação de senha.</li>
+        <li>Validador de CPF no formato exigido.</li>
+      </ul>
+
+      @if (submittedUser(); as user) {
+        <div class="result-box">
+          <h3>Último cadastro válido</h3>
+          <dl>
+            <div>
+              <dt>Nome</dt>
+              <dd>{{ user.nomeCompleto }}</dd>
+            </div>
+            <div>
+              <dt>CPF</dt>
+              <dd>{{ user.cpf }}</dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{{ user.email }}</dd>
+            </div>
+            <div>
+              <dt>Data de nascimento</dt>
+              <dd>{{ user.dataNascimento }}</dd>
+            </div>
+            <div>
+              <dt>Perfil</dt>
+              <dd>{{ user.perfil }}</dd>
+            </div>
+          </dl>
+        </div>
+      }
+    </aside>
+  </div>
+</section>
